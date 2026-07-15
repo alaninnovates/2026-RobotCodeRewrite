@@ -15,12 +15,9 @@ public interface IntakeIO {
         public double pivotCurrentAmps = 0.0;
     }
 
-    public default void updateInputs(IntakeIOInputs inputs) {
-    }
+    public default void updateInputs(IntakeIOInputs inputs) {}
 
-    public default void setRollerVoltage(double volts) {
-    }
+    public default void setRollerVoltage(double volts) {}
 
-    public default void setPivotPosition(double positionRot) {
-    }
+    public default void setPivotPosition(double positionRot) {}
 }

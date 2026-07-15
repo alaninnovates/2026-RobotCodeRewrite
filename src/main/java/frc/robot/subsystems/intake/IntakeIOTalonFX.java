@@ -9,10 +9,6 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.InvertedValue;
-import com.ctre.phoenix6.signals.NeutralModeValue;
-
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.*;
 
 public class IntakeIOTalonFX implements IntakeIO {
@@ -33,10 +29,10 @@ public class IntakeIOTalonFX implements IntakeIO {
 
     public IntakeIOTalonFX() {
         var rollerConfig = new TalonFXConfiguration();
-        tryUntilOK(5, () -> rollerMotor.getConfigurator().apply(rollerConfig, 0.25));
+        tryUntilOk(5, () -> rollerMotor.getConfigurator().apply(rollerConfig, 0.25));
 
         var pivotConfig = new TalonFXConfiguration();
-        tryUntilOK(5, () -> pivotMotor.getConfigurator().apply(pivotConfig, 0.25));
+        tryUntilOk(5, () -> pivotMotor.getConfigurator().apply(pivotConfig, 0.25));
 
         BaseStatusSignal.setUpdateFrequencyForAll(
                 50.0,
@@ -47,9 +43,7 @@ public class IntakeIOTalonFX implements IntakeIO {
                 pivotAppliedVolts,
                 pivotPositionRot,
                 pivotCurrentAmps);
-        ParentDevice.optimizeBusUtilizationForAll(
-                rollerMotor,
-                pivotMotor);
+        ParentDevice.optimizeBusUtilizationForAll(rollerMotor, pivotMotor);
     }
 
     @Override
