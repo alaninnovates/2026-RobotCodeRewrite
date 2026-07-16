@@ -25,6 +25,9 @@ import frc.robot.subsystems.drive.CommandSwerveDrivetrain;
 import frc.robot.subsystems.drive.DriveConstants;
 import frc.robot.subsystems.drive.DriveMode;
 import frc.robot.subsystems.drive.Telemetry;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.IntakeIO;
+import frc.robot.subsystems.intake.IntakeIOTalonFX;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
 import frc.robot.subsystems.vision.VisionIOPhotonVision;
@@ -38,6 +41,7 @@ import frc.robot.subsystems.vision.VisionIOPhotonVisionSim;
  */
 public class RobotContainer {
     private final Vision vision;
+    private final Intake intake;
 
     public static final double AXIS_DEADBAND = 0.02;
     private double MaxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
@@ -74,6 +78,7 @@ public class RobotContainer {
                                 drivetrain::addVisionMeasurement,
                                 new VisionIOPhotonVision(camera0Name, robotToCamera0),
                                 new VisionIOPhotonVision(camera1Name, robotToCamera1));
+                intake = new Intake(new IntakeIOTalonFX());
                 break;
 
             case SIM:
@@ -89,6 +94,7 @@ public class RobotContainer {
                                         camera1Name,
                                         robotToCamera1,
                                         () -> drivetrain.getState().Pose));
+                intake = new Intake(new IntakeIO() {});
                 break;
 
             default:
@@ -99,6 +105,7 @@ public class RobotContainer {
                                 drivetrain::addVisionMeasurement,
                                 new VisionIO() {},
                                 new VisionIO() {});
+                intake = new Intake(new IntakeIO() {});
                 break;
         }
 
@@ -110,7 +117,6 @@ public class RobotContainer {
     }
 
     private void configureDrivetrain() {
-
         drivetrain.setDefaultCommand(
                 drivetrain.applyRequest(
                         () -> {
@@ -145,7 +151,12 @@ public class RobotContainer {
         drivetrain.registerTelemetry(logger::telemeterize);
     }
 
-    private void configureButtonBindings() {}
+    private void configureButtonBindings() {
+        rightJoystick.trigger().onTrue(intake.requestIntake());
+        leftJoystick.trigger().onTrue(intake.requestDeploy());
+        leftJoystick.button(3).onTrue(intake.requestOuttake());
+        leftJoystick.button(2).onTrue(intake.requestStow());
+    }
 
     /**
      * Use this to pass the autonomous command to the main {@link Robot} class.

@@ -1,5 +1,6 @@
 package frc.robot.subsystems.intake;
 
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -54,5 +55,25 @@ public class Intake extends SubsystemBase {
         io.setRollerVoltage(rollerTargetVolts);
 
         Logger.processInputs("Intake", inputs);
+    }
+
+    public Command requestStow() {
+        return runOnce(() -> intakeState = IntakeState.STOWED);
+    }
+
+    public Command requestDeploy() {
+        return runOnce(() -> intakeState = IntakeState.DEPLOY);
+    }
+
+    public Command requestIntake() {
+        return runOnce(() -> intakeState = IntakeState.INTAKING);
+    }
+
+    public Command requestOuttake() {
+        return runOnce(() -> intakeState = IntakeState.OUTTAKING);
+    }
+
+    public IntakeState getState() {
+        return intakeState;
     }
 }
