@@ -9,13 +9,11 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.InvertedValue;
-import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.units.measure.*;
 
 public class IntakeIOTalonFX implements IntakeIO {
-    private final TalonFX rollerMotor = new TalonFX(IntakeConstants.Rollers.MOTOR_ID);
-    private final TalonFX pivotMotor = new TalonFX(IntakeConstants.Pivot.MOTOR_ID);
+    protected final TalonFX rollerMotor = new TalonFX(IntakeConstants.Rollers.MOTOR_ID);
+    protected final TalonFX pivotMotor = new TalonFX(IntakeConstants.Pivot.MOTOR_ID);
 
     private final StatusSignal<Voltage> rollerAppliedVolts = rollerMotor.getMotorVoltage();
     private final StatusSignal<AngularVelocity> rollerVelocityRotPerSec = rollerMotor.getVelocity();
@@ -35,13 +33,9 @@ public class IntakeIOTalonFX implements IntakeIO {
         rollerConfig.CurrentLimits.StatorCurrentLimitEnable = true;
         tryUntilOk(5, () -> rollerMotor.getConfigurator().apply(rollerConfig, 0.25));
 
-        var pivotConfig = new TalonFXConfiguration();
-        pivotConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
-        pivotConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-        pivotConfig.Voltage.PeakForwardVoltage = IntakeConstants.Pivot.MAX_VOLTS;
-        pivotConfig.Voltage.PeakReverseVoltage = -IntakeConstants.Pivot.MAX_VOLTS;
-        pivotConfig.Feedback.SensorToMechanismRatio = IntakeConstants.Pivot.GEAR_RATIO;
-        tryUntilOk(5, () -> pivotMotor.getConfigurator().apply(pivotConfig, 0.25));
+        tryUntilOk(
+                5,
+                () -> pivotMotor.getConfigurator().apply(IntakeConstants.Pivot.MOTOR_CONFIG, 0.25));
 
         BaseStatusSignal.setUpdateFrequencyForAll(
                 50.0,

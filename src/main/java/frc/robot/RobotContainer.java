@@ -27,6 +27,7 @@ import frc.robot.subsystems.drive.DriveMode;
 import frc.robot.subsystems.drive.Telemetry;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIO;
+import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.intake.IntakeIOTalonFX;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionIO;
@@ -94,7 +95,7 @@ public class RobotContainer {
                                         camera1Name,
                                         robotToCamera1,
                                         () -> drivetrain.getState().Pose));
-                intake = new Intake(new IntakeIO() {});
+                intake = new Intake(new IntakeIOSim());
                 break;
 
             default:
@@ -109,7 +110,7 @@ public class RobotContainer {
                 break;
         }
 
-        if (!Robot.isSimulation()) {
+        if (Robot.isSimulation()) {
             DriverStation.silenceJoystickConnectionWarning(true);
         }
         configureDrivetrain();
@@ -145,8 +146,6 @@ public class RobotContainer {
                 .button(2)
                 .onTrue(Commands.runOnce(() -> driveMode = DriveMode.SLOW))
                 .onFalse(Commands.runOnce(() -> driveMode = DriveMode.NORMAL));
-
-        configureDrivetrain();
 
         drivetrain.registerTelemetry(logger::telemeterize);
     }

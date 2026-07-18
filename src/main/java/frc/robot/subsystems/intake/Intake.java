@@ -18,8 +18,11 @@ public class Intake extends SubsystemBase {
 
     private IntakeState intakeState = IntakeState.STOWED;
 
-    @AutoLogOutput private double pivotTargetRot;
-    @AutoLogOutput private double rollerTargetVolts;
+    @AutoLogOutput(unit = "rot")
+    private double pivotTargetRot;
+
+    @AutoLogOutput(unit = "V")
+    private double rollerTargetVolts;
 
     public Intake(IntakeIO io) {
         this.io = io;
@@ -36,12 +39,12 @@ public class Intake extends SubsystemBase {
                 break;
 
             case DEPLOY:
-                pivotTargetRot = IntakeConstants.Pivot.MAX_ANGLE;
+                pivotTargetRot = IntakeConstants.Pivot.DEPLOY_ANGLE;
                 rollerTargetVolts = 0.0;
                 break;
 
             case INTAKING:
-                pivotTargetRot = IntakeConstants.Pivot.MAX_ANGLE;
+                pivotTargetRot = IntakeConstants.Pivot.DEPLOY_ANGLE;
                 rollerTargetVolts = IntakeConstants.Rollers.VOLTS;
                 break;
 

@@ -7,7 +7,12 @@
 
 package frc.robot.util;
 
+import static edu.wpi.first.units.Units.*;
+
 import com.ctre.phoenix6.StatusCode;
+import com.ctre.phoenix6.sim.TalonFXSimState;
+import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import java.util.function.Supplier;
 
 public class PhoenixUtil {
@@ -17,5 +22,22 @@ public class PhoenixUtil {
             var error = command.get();
             if (error.isOK()) break;
         }
+    }
+
+    // https://github.com/BREAD5940/2026-Onseason/blob/main/src/main/java/frc/robot/util/simulation/Phoenix.java#L12
+    public static void updateTalonSimState(
+            DCMotorSim motorSim, TalonFXSimState simState, double gearRatio) {
+        simState.setSupplyVoltage(RobotController.getBatteryVoltage());
+
+        // Update simulation of motor's produced torque
+        double volts = simState.getMotorVoltageMeasure().in(Volts);
+        motorSim.setInputVoltage(volts);
+        motorSim.update(0.02);
+
+        // Update the Talon's physical state based on the intertial simulaiton
+        simState.setRawRotorPosition(
+                Rotations.of(motorSim.getAngularPositionRotations() * gearRatio));
+        simState.setRotorVelocity(
+                RotationsPerSecond.of(motorSim.getAngularVelocityRPM() / 60.0 * gearRatio));
     }
 }
